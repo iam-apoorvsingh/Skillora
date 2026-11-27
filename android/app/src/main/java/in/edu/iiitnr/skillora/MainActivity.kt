@@ -1,17 +1,24 @@
 package `in`.edu.iiitnr.skillora
 
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.haze
 import `in`.edu.iiitnr.skillora.ui.SkilloraViewModel
 import `in`.edu.iiitnr.skillora.ui.components.*
 import `in`.edu.iiitnr.skillora.ui.screens.*
@@ -25,6 +32,10 @@ private enum class AppPage {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+        )
         setContent {
             SkilloraAppRoot()
         }
@@ -71,52 +82,45 @@ private fun SkilloraAppRoot(vm: SkilloraViewModel = viewModel()) {
         } else {
             val unreadCount = notifications.count { !it.read }
             val isAuthenticated = state.user != null
+            val hazeState = remember { HazeState() }
+            val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
             Box(modifier = Modifier.fillMaxSize().background(palette.bgPrimary)) {
-                Scaffold(
-                    snackbarHost = {
-                        SnackbarHost(
-                            hostState = snackbarHostState,
-                            modifier = Modifier.padding(bottom = 76.dp)
-                        )
-                    },
-                    containerColor = palette.bgPrimary
-                ) { padding ->
-                    val topOffset = if (currentPage != AppPage.AUTH) 72.dp else 0.dp
-                    Box(
-                        modifier = Modifier
-                            .padding(padding)
-                            .padding(top = topOffset)
-                            .fillMaxSize()
-                    ) {
-                        when (currentPage) {
-                            AppPage.HOME -> HomeScreen(
-                                isAuthenticated = isAuthenticated,
-                                onPrimaryCta = {
-                                    if (isAuthenticated) {
-                                        vm.refreshDiscover()
-                                        currentPage = AppPage.DISCOVER
-                                    } else {
-                                        authStartInRegister = true
-                                        currentPage = AppPage.AUTH
-                                    }
-                                },
-                                onSecondaryCta = {
-                                    if (isAuthenticated) {
-                                        vm.refreshLeaderboard()
-                                        currentPage = AppPage.LEADERBOARD
-                                    } else {
-                                        authStartInRegister = false
-                                        currentPage = AppPage.AUTH
-                                    }
-                                },
-                                onRegisterClick = {
+                // Full-bleed scrollable content area marked as Haze source
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .haze(state = hazeState)
+                ) {
+                    when (currentPage) {
+                        AppPage.HOME -> HomeScreen(
+                            isAuthenticated = isAuthenticated,
+                            onPrimaryCta = {
+                                if (isAuthenticated) {
+                                    vm.refreshDiscover()
+                                    currentPage = AppPage.DISCOVER
+                                } else {
                                     authStartInRegister = true
                                     currentPage = AppPage.AUTH
                                 }
-                            )
+                            },
+                            onSecondaryCta = {
+                                if (isAuthenticated) {
+                                    vm.refreshLeaderboard()
+                                    currentPage = AppPage.LEADERBOARD
+                                } else {
+                                    authStartInRegister = false
+                                    currentPage = AppPage.AUTH
+                                }
+                            },
+                            onRegisterClick = {
+                                authStartInRegister = true
+                                currentPage = AppPage.AUTH
+                            }
+                        )
 
-                            AppPage.AUTH -> AuthScreen(
+                        AppPage.AUTH -> Box(modifier = Modifier.statusBarsPadding().navigationBarsPadding()) {
+                            AuthScreen(
                                 initialRegister = authStartInRegister,
                                 isLoading = state.isLoading,
                                 errorMessage = state.errorMessage,
@@ -128,38 +132,57 @@ private fun SkilloraAppRoot(vm: SkilloraViewModel = viewModel()) {
                                     vm.register(req) { currentPage = AppPage.DISCOVER }
                                 }
                             )
-
-                            AppPage.DISCOVER -> DiscoverScreen(
-                                state = state,
-                                onFilterChanged = vm::refreshDiscover,
-                                onRefreshMatches = vm::refreshMatches,
-                                onProposeSwap = vm::createSwap
-                            )
-
-                            AppPage.SWAPS -> SwapsScreen(
-                                state = state,
-                                onFilterStatus = vm::refreshSwaps,
-                                onUpdateStatus = vm::updateSwapStatus,
-                                onSubmitRating = vm::submitRating
-                            )
-
-                            AppPage.LEADERBOARD -> LeaderboardScreen(
-                                state = state,
-                                onSelectBranch = vm::refreshLeaderboard
-                            )
-
-                            AppPage.PROFILE -> ProfileScreen(
-                                state = state,
-                                onAddSkill = vm::addSkill,
-                                onDeleteSkill = vm::deleteSkill,
-                                onOpenServerSelector = { showServerDialog = true },
-                                onLogout = { vm.logout { currentPage = AppPage.HOME } }
-                            )
                         }
+
+                        AppPage.DISCOVER -> DiscoverScreen(
+                            state = state,
+                            onFilterChanged = vm::refreshDiscover,
+                            onRefreshMatches = vm::refreshMatches,
+                            onProposeSwap = vm::createSwap
+                        )
+
+                        AppPage.SWAPS -> SwapsScreen(
+                            state = state,
+                            onFilterStatus = vm::refreshSwaps,
+                            onUpdateStatus = vm::updateSwapStatus,
+                            onSubmitRating = vm::submitRating
+                        )
+
+                        AppPage.LEADERBOARD -> LeaderboardScreen(
+                            state = state,
+                            onSelectBranch = vm::refreshLeaderboard
+                        )
+
+                        AppPage.PROFILE -> ProfileScreen(
+                            state = state,
+                            onAddSkill = vm::addSkill,
+                            onDeleteSkill = vm::deleteSkill,
+                            onOpenServerSelector = { showServerDialog = true },
+                            onLogout = { vm.logout { currentPage = AppPage.HOME } }
+                        )
                     }
                 }
 
-                // Floating Liquid Glass Top Bar (matching bottom capsule)
+                // Soft gradient mist behind status bar so scrolled content dissolves seamlessly
+                if (currentPage != AppPage.AUTH) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(statusTop + 26.dp)
+                            .align(Alignment.TopCenter)
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(
+                                        palette.bgPrimary.copy(alpha = 0.78f),
+                                        palette.bgPrimary.copy(alpha = 0.28f),
+                                        Color.Transparent
+                                    )
+                                )
+                            )
+                    )
+                }
+
+                // Floating Liquid Glass Top Bar (real-time frosted blur via Haze)
                 if (currentPage != AppPage.AUTH) {
                     Box(
                         modifier = Modifier
@@ -167,6 +190,7 @@ private fun SkilloraAppRoot(vm: SkilloraViewModel = viewModel()) {
                             .statusBarsPadding()
                     ) {
                         SkilloraTopBar(
+                            hazeState = hazeState,
                             userName = state.user?.fullName,
                             isAuthenticated = isAuthenticated,
                             isDark = state.isDarkTheme,
@@ -193,9 +217,10 @@ private fun SkilloraAppRoot(vm: SkilloraViewModel = viewModel()) {
                     }
                 }
 
-                // Floating Liquid Glass Capsule Dock (matching Navbar.jsx)
+                // Floating Liquid Glass Capsule Dock (real-time frosted blur via Haze)
                 if (currentPage != AppPage.AUTH) {
                     FloatingLiquidCapsule(
+                        hazeState = hazeState,
                         activeRoute = currentPage.name,
                         onSelect = { dest ->
                             if (!isAuthenticated) {
@@ -219,9 +244,19 @@ private fun SkilloraAppRoot(vm: SkilloraViewModel = viewModel()) {
                                 }
                             }
                         },
-                        modifier = Modifier.align(Alignment.BottomCenter)
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .navigationBarsPadding()
                     )
                 }
+
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(bottom = 82.dp)
+                )
             }
         }
     }

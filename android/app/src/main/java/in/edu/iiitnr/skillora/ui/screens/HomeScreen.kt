@@ -70,13 +70,16 @@ fun HomeScreen(
         end = Offset(shift + 500f, 0f)
     )
 
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(palette.bgPrimary)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp)
-            .padding(top = 20.dp, bottom = 100.dp),
+            .padding(top = statusTop + 82.dp, bottom = navBottom + 104.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // ── Hero Badge Pill ──

@@ -33,6 +33,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.hazeChild
 import `in`.edu.iiitnr.skillora.data.LiveNotification
 import `in`.edu.iiitnr.skillora.data.ServerPreset
 import `in`.edu.iiitnr.skillora.ui.theme.SkilloraThemeTokens
@@ -263,6 +266,7 @@ fun TagChip(text: String, color: Color? = null) {
  */
 @Composable
 fun SkilloraTopBar(
+    hazeState: HazeState,
     userName: String?,
     isAuthenticated: Boolean,
     isDark: Boolean,
@@ -281,20 +285,28 @@ fun SkilloraTopBar(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .shadow(
-                    elevation = 16.dp,
+                    elevation = 14.dp,
                     shape = RoundedCornerShape(50),
-                    ambientColor = Color.Black.copy(alpha = 0.45f)
+                    ambientColor = Color.Black.copy(alpha = 0.35f)
                 )
                 .clip(RoundedCornerShape(50))
-                .background(palette.glassBg)
-                .border(1.5.dp, palette.glassBorder, RoundedCornerShape(50))
+                .hazeChild(
+                    state = hazeState,
+                    shape = RoundedCornerShape(50),
+                    style = HazeStyle(
+                        tint = palette.glassBg.copy(alpha = if (palette.isDark) 0.55f else 0.65f),
+                        blurRadius = 24.dp,
+                        noiseFactor = 0.06f
+                    )
+                )
+                .border(1.2.dp, palette.glassBorder, RoundedCornerShape(50))
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
@@ -419,6 +431,7 @@ enum class CapsuleDestination(val label: String, val icon: ImageVector) {
  */
 @Composable
 fun FloatingLiquidCapsule(
+    hazeState: HazeState,
     activeRoute: String,
     onSelect: (CapsuleDestination) -> Unit,
     modifier: Modifier = Modifier
@@ -435,11 +448,19 @@ fun FloatingLiquidCapsule(
                 .shadow(
                     elevation = 16.dp,
                     shape = RoundedCornerShape(50),
-                    ambientColor = Color.Black.copy(alpha = 0.45f)
+                    ambientColor = Color.Black.copy(alpha = 0.4f)
                 )
                 .clip(RoundedCornerShape(50))
-                .background(palette.glassBg)
-                .border(1.5.dp, palette.glassBorder, RoundedCornerShape(50))
+                .hazeChild(
+                    state = hazeState,
+                    shape = RoundedCornerShape(50),
+                    style = HazeStyle(
+                        tint = palette.glassBg.copy(alpha = if (palette.isDark) 0.55f else 0.65f),
+                        blurRadius = 24.dp,
+                        noiseFactor = 0.06f
+                    )
+                )
+                .border(1.2.dp, palette.glassBorder, RoundedCornerShape(50))
                 .padding(horizontal = 6.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically

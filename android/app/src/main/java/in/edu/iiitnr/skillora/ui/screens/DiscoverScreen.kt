@@ -53,129 +53,129 @@ fun DiscoverScreen(
     var swapResponderTeaches by remember { mutableStateOf("") }
     var swapRequesterTeaches by remember { mutableStateOf("") }
 
-    Column(
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(palette.bgPrimary)
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(top = statusTop + 82.dp, bottom = navBottom + 104.dp)
     ) {
-        Spacer(modifier = Modifier.height(12.dp))
+        item {
+            Column {
+                Text(
+                    text = "Skill Marketplace",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Black,
+                    color = palette.textPrimary
+                )
+                Text(
+                    text = "Browse peer skills across IIIT-NR or find your 2-way barter match.",
+                    fontSize = 12.sp,
+                    color = palette.textSecondary
+                )
 
-        Text(
-            text = "Skill Marketplace",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Black,
-            color = palette.textPrimary
-        )
-        Text(
-            text = "Browse peer skills across IIIT-NR or find your 2-way barter match.",
-            fontSize = 12.sp,
-            color = palette.textSecondary
-        )
+                Spacer(modifier = Modifier.height(12.dp))
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Pill Tabs matching DiscoverPage.jsx
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(50))
-                .background(palette.glassBg)
-                .border(1.dp, palette.glassBorder, RoundedCornerShape(50))
-                .padding(4.dp)
-        ) {
-            listOf(
-                "Browse Skills",
-                "🔄 Barter (${state.barterMatches.size})",
-                "🎓 Mentors (${state.mentorships.size})"
-            ).forEachIndexed { idx, label ->
-                val active = selectedTab == idx
-                Box(
+                // Pill Tabs matching DiscoverPage.jsx
+                Row(
                     modifier = Modifier
-                        .weight(1f)
+                        .fillMaxWidth()
                         .clip(RoundedCornerShape(50))
-                        .background(if (active) palette.primary else Color.Transparent)
-                        .clickable {
-                            selectedTab = idx
-                            if (idx > 0) onRefreshMatches()
-                        }
-                        .padding(vertical = 8.dp),
-                    contentAlignment = Alignment.Center
+                        .background(palette.glassBg)
+                        .border(1.dp, palette.glassBorder, RoundedCornerShape(50))
+                        .padding(4.dp)
                 ) {
-                    Text(
-                        text = label,
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (active) palette.btnPrimaryText else palette.textSecondary
+                    listOf(
+                        "Browse Skills",
+                        "🔄 Barter (${state.barterMatches.size})",
+                        "🎓 Mentors (${state.mentorships.size})"
+                    ).forEachIndexed { idx, label ->
+                        val active = selectedTab == idx
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(50))
+                                .background(if (active) palette.primary else Color.Transparent)
+                                .clickable {
+                                    selectedTab = idx
+                                    if (idx > 0) onRefreshMatches()
+                                }
+                                .padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = label,
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (active) palette.btnPrimaryText else palette.textSecondary
+                            )
+                        }
+                    }
+                }
+
+                if (selectedTab == 0) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = {
+                            searchQuery = it
+                            onFilterChanged(selectedCategory, selectedType, selectedBranch, it)
+                        },
+                        placeholder = { Text("Search skills, peers, or roll numbers...") },
+                        leadingIcon = {
+                            Icon(Icons.Default.Search, contentDescription = null, tint = palette.primary)
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier.fillMaxWidth()
                     )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf("All", "Teaching", "Learning").forEach { typeOpt ->
+                            FilterChip(
+                                selected = selectedType == typeOpt,
+                                onClick = {
+                                    selectedType = typeOpt
+                                    onFilterChanged(selectedCategory, typeOpt, selectedBranch, searchQuery)
+                                },
+                                label = { Text(typeOpt, fontSize = 12.sp) }
+                            )
+                        }
+                        listOf("All", "Academic/Core", "Creative/Campus Life").forEach { catOpt ->
+                            FilterChip(
+                                selected = selectedCategory == catOpt,
+                                onClick = {
+                                    selectedCategory = catOpt
+                                    onFilterChanged(catOpt, selectedType, selectedBranch, searchQuery)
+                                },
+                                label = { Text(if (catOpt == "All") "Any Category" else catOpt, fontSize = 12.sp) }
+                            )
+                        }
+                        listOf("All", "DSAI", "CSE", "ECE").forEach { brOpt ->
+                            FilterChip(
+                                selected = selectedBranch == brOpt,
+                                onClick = {
+                                    selectedBranch = brOpt
+                                    onFilterChanged(selectedCategory, selectedType, brOpt, searchQuery)
+                                },
+                                label = { Text(if (brOpt == "All") "All Branches" else brOpt, fontSize = 12.sp) }
+                            )
+                        }
+                    }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
-
-        if (selectedTab == 0) {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = {
-                    searchQuery = it
-                    onFilterChanged(selectedCategory, selectedType, selectedBranch, it)
-                },
-                placeholder = { Text("Search skills, peers, or roll numbers...") },
-                leadingIcon = {
-                    Icon(Icons.Default.Search, contentDescription = null, tint = palette.primary)
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(50),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf("All", "Teaching", "Learning").forEach { typeOpt ->
-                    FilterChip(
-                        selected = selectedType == typeOpt,
-                        onClick = {
-                            selectedType = typeOpt
-                            onFilterChanged(selectedCategory, typeOpt, selectedBranch, searchQuery)
-                        },
-                        label = { Text(typeOpt, fontSize = 12.sp) }
-                    )
-                }
-                listOf("All", "Academic/Core", "Creative/Campus Life").forEach { catOpt ->
-                    FilterChip(
-                        selected = selectedCategory == catOpt,
-                        onClick = {
-                            selectedCategory = catOpt
-                            onFilterChanged(catOpt, selectedType, selectedBranch, searchQuery)
-                        },
-                        label = { Text(if (catOpt == "All") "Any Category" else catOpt, fontSize = 12.sp) }
-                    )
-                }
-                listOf("All", "DSAI", "CSE", "ECE").forEach { brOpt ->
-                    FilterChip(
-                        selected = selectedBranch == brOpt,
-                        onClick = {
-                            selectedBranch = brOpt
-                            onFilterChanged(selectedCategory, selectedType, brOpt, searchQuery)
-                        },
-                        label = { Text(if (brOpt == "All") "All Branches" else brOpt, fontSize = 12.sp) }
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(bottom = 96.dp)
-        ) {
-            when (selectedTab) {
+        when (selectedTab) {
                 0 -> {
                     if (state.discoverSkills.isEmpty()) {
                         item {
@@ -374,7 +374,6 @@ fun DiscoverScreen(
                 }
             }
         }
-    }
 
     if (swapTargetId != null) {
         ProposeSwapDialog(

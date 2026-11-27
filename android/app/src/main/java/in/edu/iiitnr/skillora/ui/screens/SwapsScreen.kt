@@ -37,58 +37,58 @@ fun SwapsScreen(
     var ratingTargetSwap by remember { mutableStateOf<Swap?>(null) }
 
     val currentUserId = state.user?.id ?: -1
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(palette.bgPrimary)
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(top = statusTop + 82.dp, bottom = navBottom + 104.dp)
     ) {
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Text(
-            text = "My Swap Requests",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Black,
-            color = palette.textPrimary
-        )
-        Text(
-            text = "Track all your skill exchange sessions — from request to completion.",
-            fontSize = 12.sp,
-            color = palette.textSecondary
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            listOf(
-                "All" to "All",
-                "PENDING" to "🕐 Pending",
-                "ACCEPTED" to "✅ Accepted",
-                "SCHEDULED" to "📅 Scheduled",
-                "COMPLETED" to "🏆 Completed"
-            ).forEach { (key, label) ->
-                FilterChip(
-                    selected = selectedStatus == key,
-                    onClick = {
-                        selectedStatus = key
-                        onFilterStatus(if (key == "All") null else key)
-                    },
-                    label = { Text(label, fontSize = 12.sp) }
+        item {
+            Column {
+                Text(
+                    text = "My Swap Requests",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Black,
+                    color = palette.textPrimary
                 )
+                Text(
+                    text = "Track all your skill exchange sessions — from request to completion.",
+                    fontSize = 12.sp,
+                    color = palette.textSecondary
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(
+                        "All" to "All",
+                        "PENDING" to "🕐 Pending",
+                        "ACCEPTED" to "✅ Accepted",
+                        "SCHEDULED" to "📅 Scheduled",
+                        "COMPLETED" to "🏆 Completed"
+                    ).forEach { (key, label) ->
+                        FilterChip(
+                            selected = selectedStatus == key,
+                            onClick = {
+                                selectedStatus = key
+                                onFilterStatus(if (key == "All") null else key)
+                            },
+                            label = { Text(label, fontSize = 12.sp) }
+                        )
+                    }
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
-
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(bottom = 96.dp)
-        ) {
-            if (state.swaps.isEmpty()) {
+        if (state.swaps.isEmpty()) {
                 item {
                     GlassCard {
                         Text(
@@ -229,7 +229,6 @@ fun SwapsScreen(
                 }
             }
         }
-    }
 
     if (ratingTargetSwap != null) {
         val target = ratingTargetSwap!!

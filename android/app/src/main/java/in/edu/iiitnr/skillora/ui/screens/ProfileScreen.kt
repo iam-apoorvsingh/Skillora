@@ -41,13 +41,16 @@ fun ProfileScreen(
     var showAddSkillDialog by remember { mutableStateOf(false) }
     val user = state.user ?: return
 
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(palette.bgPrimary)
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(top = 12.dp, bottom = 96.dp)
+        contentPadding = PaddingValues(top = statusTop + 82.dp, bottom = navBottom + 104.dp)
     ) {
         // Centered Profile Card matching ProfilePage.jsx
         item {

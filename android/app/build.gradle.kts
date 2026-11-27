@@ -79,5 +79,8 @@ dependencies {
     // Real-Time WebSockets: Socket.IO client (compatible with Socket.IO v4 server)
     implementation("io.socket:socket.io-client:2.1.0")
 
+    // Real-Time Frosted Backdrop Blur (Liquid Glass effect)
+    implementation("dev.chrisbanes.haze:haze:0.7.3")
+
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
