@@ -17,7 +17,7 @@ data class SkilloraUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val successMessage: String? = null,
-    val serverUrl: String = ServerPreset.LOCAL_EMULATOR.baseUrl,
+    val serverUrl: String = ServerPreset.RENDER_CLOUD.baseUrl,
 
     // Discover
     val discoverSkills: List<Skill> = emptyList(),

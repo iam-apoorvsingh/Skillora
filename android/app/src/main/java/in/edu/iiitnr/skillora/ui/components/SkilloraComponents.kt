@@ -278,14 +278,24 @@ fun SkilloraTopBar(
     val palette = SkilloraThemeTokens.colors
     val isCloud = serverUrl.contains("onrender.com")
 
-    Surface(
-        color = palette.navbarBg,
-        border = BorderStroke(1.dp, palette.borderSubtle)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .shadow(
+                    elevation = 16.dp,
+                    shape = RoundedCornerShape(50),
+                    ambientColor = Color.Black.copy(alpha = 0.45f)
+                )
+                .clip(RoundedCornerShape(50))
+                .background(palette.glassBg)
+                .border(1.5.dp, palette.glassBorder, RoundedCornerShape(50))
+                .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {

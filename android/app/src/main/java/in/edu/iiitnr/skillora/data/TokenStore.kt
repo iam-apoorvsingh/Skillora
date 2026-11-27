@@ -38,8 +38,8 @@ class TokenStore(context: Context) {
     }
 
     fun getServerUrl(): String {
-        return prefs.getString(KEY_SERVER_URL, ServerPreset.LOCAL_EMULATOR.baseUrl)
-            ?: ServerPreset.LOCAL_EMULATOR.baseUrl
+        return prefs.getString(KEY_SERVER_URL, ServerPreset.RENDER_CLOUD.baseUrl)
+            ?: ServerPreset.RENDER_CLOUD.baseUrl
     }
 
     fun saveDarkTheme(isDark: Boolean) {

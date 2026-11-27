@@ -80,37 +80,15 @@ private fun SkilloraAppRoot(vm: SkilloraViewModel = viewModel()) {
                             modifier = Modifier.padding(bottom = 76.dp)
                         )
                     },
-                    containerColor = palette.bgPrimary,
-                    topBar = {
-                        if (currentPage != AppPage.AUTH) {
-                            SkilloraTopBar(
-                                userName = state.user?.fullName,
-                                isAuthenticated = isAuthenticated,
-                                isDark = state.isDarkTheme,
-                                serverUrl = state.serverUrl,
-                                isSocketConnected = isSocketConnected,
-                                unreadCount = unreadCount,
-                                onLogoClick = { currentPage = AppPage.HOME },
-                                onToggleTheme = vm::toggleTheme,
-                                onServerClick = { showServerDialog = true },
-                                onNotificationsClick = {
-                                    vm.socketManager.markAllRead()
-                                    showNotificationsSheet = true
-                                },
-                                onProfileOrLoginClick = {
-                                    if (isAuthenticated) {
-                                        vm.refreshProfile()
-                                        currentPage = AppPage.PROFILE
-                                    } else {
-                                        authStartInRegister = false
-                                        currentPage = AppPage.AUTH
-                                    }
-                                }
-                            )
-                        }
-                    }
+                    containerColor = palette.bgPrimary
                 ) { padding ->
-                    Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+                    val topOffset = if (currentPage != AppPage.AUTH) 72.dp else 0.dp
+                    Box(
+                        modifier = Modifier
+                            .padding(padding)
+                            .padding(top = topOffset)
+                            .fillMaxSize()
+                    ) {
                         when (currentPage) {
                             AppPage.HOME -> HomeScreen(
                                 isAuthenticated = isAuthenticated,
@@ -178,6 +156,40 @@ private fun SkilloraAppRoot(vm: SkilloraViewModel = viewModel()) {
                                 onLogout = { vm.logout { currentPage = AppPage.HOME } }
                             )
                         }
+                    }
+                }
+
+                // Floating Liquid Glass Top Bar (matching bottom capsule)
+                if (currentPage != AppPage.AUTH) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .statusBarsPadding()
+                    ) {
+                        SkilloraTopBar(
+                            userName = state.user?.fullName,
+                            isAuthenticated = isAuthenticated,
+                            isDark = state.isDarkTheme,
+                            serverUrl = state.serverUrl,
+                            isSocketConnected = isSocketConnected,
+                            unreadCount = unreadCount,
+                            onLogoClick = { currentPage = AppPage.HOME },
+                            onToggleTheme = vm::toggleTheme,
+                            onServerClick = { showServerDialog = true },
+                            onNotificationsClick = {
+                                vm.socketManager.markAllRead()
+                                showNotificationsSheet = true
+                            },
+                            onProfileOrLoginClick = {
+                                if (isAuthenticated) {
+                                    vm.refreshProfile()
+                                    currentPage = AppPage.PROFILE
+                                } else {
+                                    authStartInRegister = false
+                                    currentPage = AppPage.AUTH
+                                }
+                            }
+                        )
                     }
                 }
 
