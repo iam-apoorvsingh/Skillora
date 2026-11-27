@@ -38,3 +38,12 @@ Thumbs.db
 *.pdf
 *Dossier*.html
 *Study_Guide*.html
+
+# Android Studio / Gradle Build Artifacts
+android/.gradle/
+android/**/.gradle/
+android/**/build/
+android/.idea/
+android/local.properties
+*.apk
+*.aab

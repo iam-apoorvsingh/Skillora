@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Left Circle: Electric Blue (#2962FF) -->
+    <path
+        android:fillColor="#2962FF"
+        android:pathData="M42,33 A21,21 0 1,1 42,75 A21,21 0 1,1 42,33 Z" />
+    <!-- Right Circle: Mint Teal (#00C49F) -->
+    <path
+        android:fillColor="#00C49F"
+        android:pathData="M66,33 A21,21 0 1,1 66,75 A21,21 0 1,1 66,33 Z" />
+    <!-- Center Synergy Circle: Pure White (#FFFFFF) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,45 A9,9 0 1,1 54,63 A9,9 0 1,1 54,45 Z" />
+</vector>

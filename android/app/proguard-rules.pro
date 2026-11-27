@@ -1,0 +1,1 @@
+# Skillora ProGuard rules
