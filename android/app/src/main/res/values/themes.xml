@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <style name="Theme.Skillora" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#020813</item>
+        <item name="android:statusBarColor">#020B14</item>
+        <item name="android:navigationBarColor">#051322</item>
     </style>
 </resources>
