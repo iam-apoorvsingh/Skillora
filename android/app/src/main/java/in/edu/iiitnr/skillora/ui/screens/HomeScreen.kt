@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import `in`.edu.iiitnr.skillora.ui.components.GlassCard
 import `in`.edu.iiitnr.skillora.ui.components.GradientPrimaryButton
 import `in`.edu.iiitnr.skillora.ui.components.SecondaryGlassButton
+import `in`.edu.iiitnr.skillora.ui.components.SkilloraFooter
 import `in`.edu.iiitnr.skillora.ui.theme.SkilloraThemeTokens
 
 private data class HomeFeature(val icon: String, val title: String, val desc: String)
@@ -330,6 +331,8 @@ fun HomeScreen(
                 }
             }
         }
+
+        SkilloraFooter()
     }
 }
 

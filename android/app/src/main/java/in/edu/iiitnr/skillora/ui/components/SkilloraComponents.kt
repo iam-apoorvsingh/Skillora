@@ -1,5 +1,7 @@
 package `in`.edu.iiitnr.skillora.ui.components
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -27,8 +29,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -651,6 +655,280 @@ fun NotificationsSheet(
             HorizontalDivider(
                 modifier = Modifier.padding(top = 12.dp),
                 color = palette.borderSubtle
+            )
+        }
+    }
+}
+
+private data class TeamCreditMember(
+    val name: String,
+    val role: String,
+    val initials: String,
+    val email: String? = null,
+    val isLead: Boolean = false
+)
+
+private val SKILLORA_TEAM_CREDITS = listOf(
+    TeamCreditMember(
+        name = "Apoorv",
+        role = "Team Lead · Full-Stack Integration, WebSockets & Network Architecture",
+        initials = "AP",
+        email = "apoorv26102@iiitnr.edu.in",
+        isLead = true
+    ),
+    TeamCreditMember(
+        name = "Ayanna Jain",
+        role = "Frontend UI/UX · CSS Design System & Theming Engine",
+        initials = "AJ"
+    ),
+    TeamCreditMember(
+        name = "Chesta Kamle",
+        role = "Frontend Engineering · React 18, Vite SPA & Client State",
+        initials = "CK"
+    ),
+    TeamCreditMember(
+        name = "Sufal Singh Thakur",
+        role = "Backend Architecture · Node.js Runtime & Express REST APIs",
+        initials = "ST"
+    ),
+    TeamCreditMember(
+        name = "Parth Sharma",
+        role = "Database Architecture · SQLite Persistence, Security & Barter Algorithms",
+        initials = "PS"
+    )
+)
+
+/**
+ * Campus Project Footer matching client/src/components/Footer/Footer.jsx
+ */
+@Composable
+fun SkilloraFooter(modifier: Modifier = Modifier) {
+    val palette = SkilloraThemeTokens.colors
+    val context = LocalContext.current
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        HorizontalDivider(color = palette.glassBorder)
+
+        // 1. 5-Member Team Credits Showcase
+        GlassCard {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(palette.bgTertiary)
+                        .border(1.dp, palette.glassBorder, RoundedCornerShape(50))
+                        .padding(horizontal = 12.dp, vertical = 5.dp)
+                ) {
+                    Text(
+                        text = "👥 B.Tech 1st Year (DSAI) · DSPM IIIT Naya Raipur",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = palette.primary
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Text(
+                    text = "Crafted by the Skillora Team (5 Students)",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = palette.textPrimary,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Developed as an academic collaborative project to make peer knowledge exchange free, transparent, and accessible across the campus.",
+                    fontSize = 12.sp,
+                    color = palette.textSecondary,
+                    textAlign = TextAlign.Center,
+                    lineHeight = 18.sp
+                )
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SKILLORA_TEAM_CREDITS.forEach { member ->
+                    val cardBg = if (member.isLead) {
+                        palette.primary.copy(alpha = 0.08f)
+                    } else {
+                        palette.bgTertiary.copy(alpha = if (palette.isDark) 0.55f else 0.75f)
+                    }
+                    val cardBorder = if (member.isLead) {
+                        palette.primary.copy(alpha = 0.4f)
+                    } else {
+                        palette.borderSubtle
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(cardBg)
+                            .border(1.dp, cardBorder, RoundedCornerShape(14.dp))
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(Brush.linearGradient(palette.avatarGradient)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = member.initials,
+                                color = Color.White,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 13.sp
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(12.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = member.name,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp,
+                                    color = palette.textPrimary
+                                )
+                                if (member.isLead) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(50))
+                                            .background(palette.primary.copy(alpha = 0.18f))
+                                            .padding(horizontal = 7.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(
+                                            text = "Lead",
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = palette.primary
+                                        )
+                                    }
+                                }
+                            }
+                            Text(
+                                text = member.role,
+                                fontSize = 11.5.sp,
+                                color = palette.textSecondary,
+                                lineHeight = 16.sp
+                            )
+                            if (member.email != null) {
+                                Spacer(modifier = Modifier.height(3.dp))
+                                Text(
+                                    text = "✉️ ${member.email}",
+                                    fontSize = 11.sp,
+                                    color = palette.primaryLight,
+                                    fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.clickable {
+                                        runCatching {
+                                            context.startActivity(
+                                                Intent(
+                                                    Intent.ACTION_SENDTO,
+                                                    Uri.parse("mailto:${member.email}")
+                                                )
+                                            )
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. Campus Hubs & Contact Info
+        GlassCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SkilloraLogoMark(width = 28.dp)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Skillora",
+                    fontWeight = FontWeight.Black,
+                    fontSize = 17.sp,
+                    color = palette.textPrimary
+                )
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "A student-powered reciprocal learning network where students teach skills they know and learn skills they need — completely free.",
+                fontSize = 12.sp,
+                color = palette.textSecondary,
+                lineHeight = 18.sp
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                TagChip("✨ 100% Free", palette.success)
+                TagChip("⇄ Skill Barter", palette.primary)
+                TagChip("🎓 Campus Peers", palette.secondary)
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+            HorizontalDivider(color = palette.borderSubtle)
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = "Campus Meetup Hubs",
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+                color = palette.textPrimary
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "📚 Central Library · 🎭 New Amphi Theatre & SAC · ☕ Canteen · 🏢 Raman, Shabri, Bose, Bhabha & Ramanujan Common Rooms · 🌐 Google Meet / Discord",
+                fontSize = 11.5.sp,
+                color = palette.textSecondary,
+                lineHeight = 17.sp
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = "Campus Location",
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+                color = palette.textPrimary
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = "Dr. SPM IIIT Naya Raipur, Plot No. 7, Sector 24, Atal Nagar, Chhattisgarh — 493661",
+                fontSize = 11.5.sp,
+                color = palette.textSecondary
+            )
+        }
+
+        // 3. Academic Project Disclaimer & Copyright
+        GlassCard {
+            Text(
+                text = "ℹ️ Academic Project Disclaimer: Skillora is an independent student academic project developed by a team of 5 B.Tech students. It is designed solely for campus peer-to-peer knowledge sharing and is not an official administrative service of DSPM IIIT Naya Raipur.",
+                fontSize = 11.sp,
+                color = palette.textSecondary,
+                lineHeight = 16.sp
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "© 2026 Skillora Team · Built with 💙 by Apoorv, Parth, Ayanna, Chesta & Sufal (IIIT-NR)",
+                fontSize = 11.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = palette.primaryLight,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }

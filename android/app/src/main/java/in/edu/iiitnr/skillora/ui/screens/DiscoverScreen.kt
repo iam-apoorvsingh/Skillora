@@ -26,6 +26,7 @@ import `in`.edu.iiitnr.skillora.ui.SkilloraUiState
 import `in`.edu.iiitnr.skillora.ui.components.GlassCard
 import `in`.edu.iiitnr.skillora.ui.components.GradientPrimaryButton
 import `in`.edu.iiitnr.skillora.ui.components.InitialsAvatar
+import `in`.edu.iiitnr.skillora.ui.components.SkilloraFooter
 import `in`.edu.iiitnr.skillora.ui.components.TagChip
 import `in`.edu.iiitnr.skillora.ui.theme.SkilloraThemeTokens
 import java.text.SimpleDateFormat
@@ -373,7 +374,9 @@ fun DiscoverScreen(
                     }
                 }
             }
-        }
+
+        item { SkilloraFooter() }
+    }
 
     if (swapTargetId != null) {
         ProposeSwapDialog(

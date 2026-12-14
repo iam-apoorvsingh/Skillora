@@ -22,6 +22,7 @@ import `in`.edu.iiitnr.skillora.ui.components.GlassCard
 import `in`.edu.iiitnr.skillora.ui.components.GradientPrimaryButton
 import `in`.edu.iiitnr.skillora.ui.components.InitialsAvatar
 import `in`.edu.iiitnr.skillora.ui.components.SecondaryGlassButton
+import `in`.edu.iiitnr.skillora.ui.components.SkilloraFooter
 import `in`.edu.iiitnr.skillora.ui.components.StatusPill
 import `in`.edu.iiitnr.skillora.ui.theme.SkilloraThemeTokens
 
@@ -228,7 +229,9 @@ fun SwapsScreen(
                     }
                 }
             }
-        }
+
+        item { SkilloraFooter() }
+    }
 
     if (ratingTargetSwap != null) {
         val target = ratingTargetSwap!!
